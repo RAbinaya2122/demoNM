@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Certificate Demo</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.min.js"></script>
+</head>
+<body>
+  <h2>Certificate Demo (Local VM)</h2>
+  
+  <label>Student ID:</label>
+  <input id="sid" type="text"><br><br>
+  
+  <label>Student Name:</label>
+  <input id="sname" type="text"><br><br>
+  
+  <label>Course:</label>
+  <input id="course" type="text"><br><br>
+  
+  <button onclick="issue()">Issue Certificate</button>
+  <button onclick="verify()">Verify Certificate</button>
+  
+  <p id="output"></p>
+  
+  <script>
+    // 👉 Paste your ABI and address here
+    const abi = [/* copy ABI from Remix here */];
+    const address = "PASTE_DEPLOYED_CONTRACT_ADDRESS";
+
+    async function getContract() {
+      // Provider from Remix VM (local blockchain) → we simulate with ethers.js Memory provider
+      const provider = new ethers.providers.JsonRpcProvider("http://127.0.0.1:8545");
+      const signer = provider.getSigner(0);
+      return new ethers.Contract(address, abi, signer);
+    }
+
+    async function issue() {
+      const contract = await getContract();
+      const sid = document.getElementById("sid").value;
+      const sname = document.getElementById("sname").value;
+      const course = document.getElementById("course").value;
+      const tx = await contract.issueCertificate(sid, sname, course);
+      await tx.wait();
+      document.getElementById("output").innerText = "Certificate issued!";
+    }
+
+    async function verify() {
+      const contract = await getContract();
+      const sid = document.getElementById("sid").value;
+      const cert = await contract.certificates(sid);
+      document.getElementById("output").innerText =
+        "Student: " + cert.studentName + ", Course: " + cert.courseName;
+    }
+  </script>
+</body>
+</html>
